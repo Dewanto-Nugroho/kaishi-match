@@ -105,7 +105,7 @@ def read_progress(collection, guids):
         rows = con.execute(
             """
             select n.guid, k.id, k.type, k.queue, k.ivl, k.reps, k.lapses, k.due,
-                   k.did, k.odid, c.crt
+                   k.did, k.odid, c.crt, k.data
             from cards k
             join notes n on n.id = k.nid
             join col c on c.id = 1
@@ -113,15 +113,18 @@ def read_progress(collection, guids):
         ).fetchall()
 
         last_review = {}
+        again_counts = {}
         try:
             for cid, ts in con.execute("select cid, max(id) from revlog group by cid"):
                 last_review[cid] = ts
+            for cid, cnt in con.execute("select cid, count(*) from revlog where ease = 1 group by cid"):
+                again_counts[cid] = int(cnt)
         except sqlite3.Error:
             pass
 
         cards = {}
         deck_titles = {}
-        for guid, cid, ctype, queue, ivl, reps, lapses, due, did, odid, crt in rows:
+        for guid, cid, ctype, queue, ivl, reps, lapses, due, did, odid, crt, cdata in rows:
             if guid not in guids:
                 continue
             deck_id = odid or did
@@ -129,9 +132,19 @@ def read_progress(collection, guids):
             next_due = None
             if queue in (2, 3) and due:
                 next_due = int(crt * 1000 + due * 86400000)
+            fsrs_diff = None
+            if cdata:
+                try:
+                    parsed = json.loads(cdata)
+                    if isinstance(parsed, dict) and parsed.get("d") is not None:
+                        d_val = float(parsed["d"])
+                        fsrs_diff = max(0, min(100, int(round((d_val - 1.0) / 9.0 * 100.0))))
+                except (ValueError, TypeError):
+                    pass
             cards[str(guids[guid])] = [
                 int(ctype), int(queue), int(ivl), int(reps), int(lapses),
                 last_review.get(cid), next_due, int(deck_id),
+                again_counts.get(cid, 0), fsrs_diff,
             ]
 
         con.close()
