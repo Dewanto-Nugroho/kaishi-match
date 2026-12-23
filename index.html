@@ -701,6 +701,9 @@
           <button type="button" class="acat acat-hard" data-anki-quick="hard">
             <b id="haHard">0</b><span>🔥 Sering salah</span>
           </button>
+          <button type="button" class="acat acat-hard" data-anki-quick="youngHard">
+            <b id="haYoungHard">0</b><span>⚠️ Muda sering lupa</span>
+          </button>
           <button type="button" class="acat" data-anki-quick="lapsed">
             <b id="haLapsed">0</b><span>Pernah lupa</span>
           </button>
@@ -785,6 +788,7 @@
                 <select id="katSelect">
                   <option value="learned">Semua dipelajari</option>
                   <option value="hard">🔥 Sering salah / Sulit</option>
+                  <option value="youngHard">⚠️ Muda sering lupa (lupa ≥ 2×)</option>
                   <option value="recent1">Baru dipelajari (&lt; 1 hari)</option>
                   <option value="recent">Baru dipelajari (≤ 3 hari)</option>
                   <option value="young">Masih muda (interval &lt; 21 hari)</option>
@@ -973,6 +977,12 @@
     var ag = againCount(e), df = fsrsDiff(e);
     return p[4] >= 2 || ag >= 15 || (df !== null && df >= 95);
   }
+  function isYoungHard(e) {
+    var p = pcard(e);
+    if (!p || p[3] <= 0) return false;
+    var inYoungOrRelearn = (p[1] === 2 && p[2] < 21) || p[1] === 3;
+    return inYoungOrRelearn && p[4] >= 2;
+  }
   function hardScore(e) {
     var p = pcard(e);
     if (!p) return 0;
@@ -1082,8 +1092,9 @@
     var stHtml = (st !== 'none') ? '<span class="st st-' + st + '">' + ST_LABEL[st] + '</span>' : '';
     var hardHtml = '';
     if (PROG && (isHard(e) || isLapsed(e))) {
-      var ag = againCount(e), df = fsrsDiff(e);
+      var pc = pcard(e), lp = pc ? (pc[4] || 0) : 0, ag = againCount(e), df = fsrsDiff(e);
       var parts = [];
+      if (lp > 0) parts.push('Lupa ' + lp + '×');
       if (ag > 0) parts.push('Again ' + ag + '×');
       if (df !== null && df >= 80) parts.push('Sulit ' + df + '%');
       if (parts.length) hardHtml = '<span class="st st-salah">' + parts.join(' · ') + '</span>';
@@ -1203,6 +1214,7 @@
   var KAT = {
     learned: isLearned,
     hard: isHard,
+    youngHard: isYoungHard,
     recent1: isRecent1,
     recent: isRecent,
     young: isYoung,
@@ -1213,6 +1225,7 @@
   var KAT_LABEL = {
     learned: 'Semua dipelajari',
     hard: '🔥 Sering salah / Sulit',
+    youngHard: '⚠️ Muda sering lupa (lupa ≥ 2×)',
     recent1: 'Baru dipelajari (< 1 hari)',
     recent: 'Baru dipelajari (≤ 3 hari)',
     young: 'Masih muda (interval < 21 hari)',
@@ -1221,19 +1234,30 @@
     unlearned: 'Belum dipelajari'
   };
 
+  function sortHardest(list) {
+    return list.sort(function (a, b) {
+      var pa = pcard(a), pb = pcard(b);
+      var la = pa ? (pa[4] || 0) : 0, lb = pb ? (pb[4] || 0) : 0;
+      if (lb !== la) return lb - la;
+      return hardScore(b) - hardScore(a);
+    });
+  }
+
   function applyKat() {
     var key = $('katSelect').value;
     var n = parseInt($('katJumlah').value, 10) || 0;
     if (!KAT[key]) return;
     var pool = ALL.filter(KAT[key]);
-    if (key === 'hard' || key === 'lapsed') {
-      pool.sort(function (a, b) { return hardScore(b) - hardScore(a); });
+    var isHardMode = (key === 'hard' || key === 'youngHard' || key === 'lapsed');
+    if (isHardMode) {
+      if (key === 'youngHard' || key === 'lapsed') sortHardest(pool);
+      else pool.sort(function (a, b) { return hardScore(b) - hardScore(a); });
       filtered = pool.slice();
     } else if (!elSearch.value.trim()) {
       filtered = ALL;
     }
     selected.clear();
-    var chosen = (key === 'hard' || key === 'lapsed')
+    var chosen = isHardMode
       ? (n > 0 ? pool.slice(0, n) : pool)
       : (n > 0 ? shuffle(pool).slice(0, n) : pool);
     chosen.forEach(function (e) { selected.add(e.id); });
@@ -1668,9 +1692,11 @@
         toast('Kategori ini belum memiliki cukup kata (minimal 2 kata).');
         return;
       }
-      var picked = (key === 'hard' || key === 'lapsed')
-        ? matches.slice().sort(function (a, b) { return hardScore(b) - hardScore(a); }).slice(0, 20)
-        : shuffle(matches).slice(0, 20);
+      var picked = (key === 'youngHard' || key === 'lapsed')
+        ? sortHardest(matches.slice()).slice(0, 20)
+        : (key === 'hard')
+          ? matches.slice().sort(function (a, b) { return hardScore(b) - hardScore(a); }).slice(0, 20)
+          : shuffle(matches).slice(0, 20);
       selected.clear();
       picked.forEach(function (e) { selected.add(e.id); });
       updateSelectionUi();
@@ -1704,6 +1730,7 @@
     }
     var learned = ALL.filter(isLearned).length;
     var hard = ALL.filter(isHard).length;
+    var youngHard = ALL.filter(isYoungHard).length;
     var mature = ALL.filter(function (e) { return ankiStatus(e) === 'matang'; }).length;
     var lapsed = ALL.filter(isLapsed).length;
     var recent1 = ALL.filter(isRecent1).length;
@@ -1730,13 +1757,14 @@
 
     var counts = {
       recent1: recent1, recent: recent, young: young,
-      mature: mature, hard: hard, lapsed: lapsed, unlearned: unlearnedCount
+      mature: mature, hard: hard, youngHard: youngHard, lapsed: lapsed, unlearned: unlearnedCount
     };
     if ($('haRecent1')) $('haRecent1').textContent = recent1;
     if ($('haRecent')) $('haRecent').textContent = recent;
     if ($('haYoung')) $('haYoung').textContent = young;
     if ($('haMature')) $('haMature').textContent = mature;
     if ($('haHard')) $('haHard').textContent = hard;
+    if ($('haYoungHard')) $('haYoungHard').textContent = youngHard;
     if ($('haLapsed')) $('haLapsed').textContent = lapsed;
     if ($('haUnlearned')) $('haUnlearned').textContent = unlearnedCount;
 
