@@ -112,11 +112,13 @@ def read_progress(collection, guids):
             """
         ).fetchall()
 
+        first_review = {}
         last_review = {}
         again_counts = {}
         try:
-            for cid, ts in con.execute("select cid, max(id) from revlog group by cid"):
-                last_review[cid] = ts
+            for cid, first_ts, last_ts in con.execute("select cid, min(id), max(id) from revlog group by cid"):
+                first_review[cid] = first_ts
+                last_review[cid] = last_ts
             for cid, cnt in con.execute("select cid, count(*) from revlog where ease = 1 group by cid"):
                 again_counts[cid] = int(cnt)
         except sqlite3.Error:
@@ -144,7 +146,7 @@ def read_progress(collection, guids):
             cards[str(guids[guid])] = [
                 int(ctype), int(queue), int(ivl), int(reps), int(lapses),
                 last_review.get(cid), next_due, int(deck_id),
-                again_counts.get(cid, 0), fsrs_diff,
+                again_counts.get(cid, 0), fsrs_diff, first_review.get(cid),
             ]
 
         con.close()

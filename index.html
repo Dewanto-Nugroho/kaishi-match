@@ -113,9 +113,13 @@
   .st-matang { background: var(--ok-bg); color: #1e7d4e; }
   .st-ditunda { background: var(--bad-bg); color: #b03a35; }
   .st-salah { background: #fdeaea; color: #c0342e; }
+  .st-fresh { background: #e6f9f0; color: #127a4d; border: 1px solid #bdecd4; }
   .acat.acat-hard { border-color: #f5c6c4; background: #fff7f7; }
   .acat.acat-hard b { color: var(--bad); }
   .acat.acat-hard:hover:not(:disabled) { border-color: var(--bad); background: #fdeaea; }
+  .acat.acat-fresh { border-color: #b7e8cf; background: #f2fcf7; }
+  .acat.acat-fresh b { color: #127a4d; }
+  .acat.acat-fresh:hover:not(:disabled) { border-color: #1e9d63; background: #e4f7ee; }
 
   /* ---------- setup ---------- */
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
@@ -526,8 +530,9 @@
         <div class="mcard-actions">
           <button type="button" class="mcard-mainbtn" id="goMatchSetup">Pilih Kata &amp; Mulai ›</button>
           <div class="mcard-quick">
+            <button type="button" class="qbtn" data-quick-match="fresh" id="qMatchFresh">✨ Benar-benar Baru</button>
+            <button type="button" class="qbtn" data-quick-match="recent" id="qMatchRecent">🌱 Baru Diulang</button>
             <button type="button" class="qbtn" data-quick-match="r20">⚡ 20 Acak</button>
-            <button type="button" class="qbtn" data-quick-match="recent" id="qMatchRecent">🌱 Baru Dipelajari</button>
             <button type="button" class="qbtn" data-quick-match="top50">🔥 50 Tersering</button>
           </div>
         </div>
@@ -686,11 +691,23 @@
           Klik salah satu kategori di bawah untuk langsung berlatih mencocokkan kata dari progres Anki Anda (maks. 20 kata acak per sesi).
         </p>
         <div class="anki-grid" id="homeAnkiGrid">
+          <button type="button" class="acat acat-fresh" data-anki-quick="fresh1" title="Pertama kali dipelajari di Anki dalam 24 jam terakhir">
+            <b id="haFresh1">0</b><span>✨ Benar-benar baru (&lt; 1h)</span>
+          </button>
+          <button type="button" class="acat acat-fresh" data-anki-quick="fresh3" title="Pertama kali dipelajari di Anki dalam 3 hari terakhir">
+            <b id="haFresh3">0</b><span>🌱 Benar-benar baru (≤ 3h)</span>
+          </button>
+          <button type="button" class="acat acat-fresh" data-anki-quick="fresh7" title="Pertama kali dipelajari di Anki dalam 7 hari terakhir">
+            <b id="haFresh7">0</b><span>🌿 Benar-benar baru (≤ 7h)</span>
+          </button>
+          <button type="button" class="acat acat-fresh" data-anki-quick="learning" title="Kartu yang sedang di tahap belajar pertama kali (belum lulus review)">
+            <b id="haLearning">0</b><span>📖 Sedang belajar awal</span>
+          </button>
           <button type="button" class="acat" data-anki-quick="recent1">
-            <b id="haRecent1">0</b><span>Baru (&lt; 1 hari)</span>
+            <b id="haRecent1">0</b><span>Baru diulang (&lt; 1 hari)</span>
           </button>
           <button type="button" class="acat" data-anki-quick="recent">
-            <b id="haRecent">0</b><span>Baru (≤ 3 hari)</span>
+            <b id="haRecent">0</b><span>Baru diulang (≤ 3 hari)</span>
           </button>
           <button type="button" class="acat" data-anki-quick="young">
             <b id="haYoung">0</b><span>Masih muda</span>
@@ -787,10 +804,14 @@
               <label class="field">Kategori
                 <select id="katSelect">
                   <option value="learned">Semua dipelajari</option>
+                  <option value="fresh1">✨ Benar-benar baru dipelajari (&lt; 1 hari)</option>
+                  <option value="fresh3">🌱 Benar-benar baru dipelajari (≤ 3 hari)</option>
+                  <option value="fresh7">🌿 Benar-benar baru dipelajari (≤ 7 hari)</option>
+                  <option value="learning">📖 Sedang belajar awal (belum lulus)</option>
                   <option value="hard">🔥 Sering salah / Sulit</option>
                   <option value="youngHard">⚠️ Muda sering lupa (lupa ≥ 2×)</option>
-                  <option value="recent1">Baru dipelajari (&lt; 1 hari)</option>
-                  <option value="recent">Baru dipelajari (≤ 3 hari)</option>
+                  <option value="recent1">Baru diulang (&lt; 1 hari)</option>
+                  <option value="recent">Baru diulang (≤ 3 hari)</option>
                   <option value="young">Masih muda (interval &lt; 21 hari)</option>
                   <option value="mature">Matang</option>
                   <option value="lapsed">Pernah lupa</option>
@@ -965,12 +986,24 @@
   var PROG = pickFresherProgress();
   var PCARDS = PROG ? PROG.cards : {};
 
-  // kartu: [type, queue, ivl, reps, lapses, lastReview, nextDue, deckId, againCount, fsrsDiff]
+  // kartu: [type, queue, ivl, reps, lapses, lastReview, nextDue, deckId, againCount, fsrsDiff, firstReview]
   function pcard(e) { return PCARDS[String(e.id)] || null; }
   function isLearned(e) { var p = pcard(e); return !!p && p[3] > 0; }
   function isLapsed(e) { var p = pcard(e); return !!p && p[4] > 0; }
   function againCount(e) { var p = pcard(e); return (p && p[8]) ? p[8] : 0; }
   function fsrsDiff(e) { var p = pcard(e); return (p && p[9] !== undefined && p[9] !== null) ? p[9] : null; }
+  function firstReview(e) { var p = pcard(e); return (p && p[10]) ? p[10] : null; }
+  var _hasFirstRevCache = null;
+  function hasFirstReviewData() {
+    if (_hasFirstRevCache !== null) return _hasFirstRevCache;
+    var keys = Object.keys(PCARDS || {});
+    for (var i = 0; i < keys.length; i++) {
+      var c = PCARDS[keys[i]];
+      if (c && c[10]) { _hasFirstRevCache = true; return true; }
+    }
+    _hasFirstRevCache = false;
+    return false;
+  }
   function isHard(e) {
     var p = pcard(e);
     if (!p || p[3] <= 0) return false;
@@ -988,7 +1021,7 @@
     if (!p) return 0;
     return (againCount(e) * 10) + ((p[4] || 0) * 15) + (fsrsDiff(e) || 0);
   }
-  // "baru dipelajari" = terakhir diulang dalam N hari terakhir
+  // "baru diulang" = terakhir diulang dalam N hari terakhir
   function withinDays(e, days) {
     var p = pcard(e);
     if (!p || !p[5]) return false;
@@ -996,6 +1029,45 @@
   }
   function isRecent(e) { return withinDays(e, 3); }
   function isRecent1(e) { return withinDays(e, 1); }
+  // "benar-benar baru dipelajari" = pertama kali dipelajari (firstReview) dalam N hari terakhir
+  function isInitialLearning(e) {
+    var p = pcard(e);
+    return !!p && p[0] === 1 && p[3] > 0;
+  }
+  function firstLearnedWithinDays(e, days) {
+    var p = pcard(e);
+    if (!p || p[3] <= 0) return false;
+    var fr = firstReview(e);
+    if (fr) {
+      return (Date.now() - fr) <= days * 24 * 3600 * 1000;
+    }
+    // Fallback jika progress.js belum disinkron ulang (belum ada field firstReview):
+    // kartu tahap belajar awal (type=1) atau belum pernah lupa & interval sangat pendek yg baru diulang
+    if (hasFirstReviewData()) return false;
+    if (p[4] > 0) return false;
+    if (p[0] === 1) return withinDays(e, Math.max(days, 3));
+    return p[2] <= Math.max(days, 3) && withinDays(e, days);
+  }
+  function isFresh1(e) { return firstLearnedWithinDays(e, 1); }
+  function isFresh3(e) { return firstLearnedWithinDays(e, 3); }
+  function isFresh7(e) { return firstLearnedWithinDays(e, 7); }
+  function sortNewestFirst(list) {
+    return list.sort(function (a, b) {
+      var fa = firstReview(a) || (pcard(a) ? pcard(a)[5] : 0) || 0;
+      var fb = firstReview(b) || (pcard(b) ? pcard(b)[5] : 0) || 0;
+      return fb - fa;
+    });
+  }
+  function fmtAgoShort(ts) {
+    if (!ts) return '';
+    var diff = Math.max(0, Date.now() - ts);
+    var mins = Math.floor(diff / 60000);
+    if (mins < 60) return (mins <= 1 ? 'baru saja' : mins + ' mnt lalu');
+    var hrs = Math.floor(diff / 3600000);
+    if (hrs < 24) return hrs + ' jam lalu';
+    var days = Math.floor(diff / 86400000);
+    return days + ' hari lalu';
+  }
   // "masih muda" = sudah lewat tahap belajar, interval < 21 hari
   function isYoung(e) {
     var p = pcard(e);
@@ -1090,6 +1162,11 @@
     var hasRt = e.r && e.r !== e.w;
     var st = PROG ? ankiStatus(e) : 'none';
     var stHtml = (st !== 'none') ? '<span class="st st-' + st + '">' + ST_LABEL[st] + '</span>' : '';
+    var freshHtml = '';
+    if (PROG && isFresh7(e)) {
+      var frTs = firstReview(e);
+      freshHtml = '<span class="st st-fresh">✨ ' + (frTs ? fmtAgoShort(frTs) : 'baru awal') + '</span>';
+    }
     var hardHtml = '';
     if (PROG && (isHard(e) || isLapsed(e))) {
       var pc = pcard(e), lp = pc ? (pc[4] || 0) : 0, ag = againCount(e), df = fsrsDiff(e);
@@ -1104,6 +1181,7 @@
       '<span class="word"><span class="rt jp">' + (hasRt ? escapeHtml(e.r) : '') + '</span>' +
       '<span class="wk jp">' + escapeHtml(e.w) + '</span></span>' +
       '<span class="mean">' + escapeHtml(e.m) + '</span>' +
+      freshHtml +
       hardHtml +
       stHtml +
       (e.f ? '<span class="freq">#' + e.f + '</span>' : '') +
@@ -1213,6 +1291,10 @@
   /* ---------------- filter kategori Anki (dropdown) ---------------- */
   var KAT = {
     learned: isLearned,
+    fresh1: isFresh1,
+    fresh3: isFresh3,
+    fresh7: isFresh7,
+    learning: isInitialLearning,
     hard: isHard,
     youngHard: isYoungHard,
     recent1: isRecent1,
@@ -1224,10 +1306,14 @@
   };
   var KAT_LABEL = {
     learned: 'Semua dipelajari',
+    fresh1: '✨ Benar-benar baru dipelajari (< 1 hari)',
+    fresh3: '🌱 Benar-benar baru dipelajari (≤ 3 hari)',
+    fresh7: '🌿 Benar-benar baru dipelajari (≤ 7 hari)',
+    learning: '📖 Sedang belajar awal (belum lulus)',
     hard: '🔥 Sering salah / Sulit',
     youngHard: '⚠️ Muda sering lupa (lupa ≥ 2×)',
-    recent1: 'Baru dipelajari (< 1 hari)',
-    recent: 'Baru dipelajari (≤ 3 hari)',
+    recent1: 'Baru diulang (< 1 hari)',
+    recent: 'Baru diulang (≤ 3 hari)',
     young: 'Masih muda (interval < 21 hari)',
     mature: 'Matang',
     lapsed: 'Pernah lupa',
@@ -1249,19 +1335,25 @@
     if (!KAT[key]) return;
     var pool = ALL.filter(KAT[key]);
     var isHardMode = (key === 'hard' || key === 'youngHard' || key === 'lapsed');
+    var isFreshMode = (key === 'fresh1' || key === 'fresh3' || key === 'fresh7' || key === 'learning');
     if (isHardMode) {
       if (key === 'youngHard' || key === 'lapsed') sortHardest(pool);
       else pool.sort(function (a, b) { return hardScore(b) - hardScore(a); });
+      filtered = pool.slice();
+    } else if (isFreshMode) {
+      sortNewestFirst(pool);
       filtered = pool.slice();
     } else if (!elSearch.value.trim()) {
       filtered = ALL;
     }
     selected.clear();
-    var chosen = isHardMode
+    var chosen = (isHardMode || isFreshMode)
       ? (n > 0 ? pool.slice(0, n) : pool)
       : (n > 0 ? shuffle(pool).slice(0, n) : pool);
     chosen.forEach(function (e) { selected.add(e.id); });
-    if (n > 0 && pool.length < n) {
+    if (pool.length === 0 && isFreshMode) {
+      toast('Belum ada kosakata di kategori ini. Klik 🔄 Sinkron Anki setelah belajar kata baru di Anki.');
+    } else if (n > 0 && pool.length < n) {
       toast('Hanya ada ' + pool.length + ' kata pada kategori ini — semuanya dipilih.');
     }
     renderList();
@@ -1668,6 +1760,20 @@
         pool = shuffle(ALL).slice(0, 20);
       } else if (mode === 'top50') {
         pool = shuffle(ALL.slice(0, 50)).slice(0, 20);
+      } else if (mode === 'fresh') {
+        if (!PROG) {
+          toast('Sinkronkan Anki dulu (🔄 Sinkron Anki) untuk melatih kosakata yang benar-benar baru dipelajari.');
+          return;
+        }
+        var freshPool = ALL.filter(isFresh1);
+        if (freshPool.length < 2) freshPool = ALL.filter(isFresh3);
+        if (freshPool.length < 2) freshPool = ALL.filter(isFresh7);
+        if (freshPool.length < 2) freshPool = ALL.filter(isInitialLearning);
+        if (freshPool.length < 2) {
+          toast('Belum ada kosakata yang benar-benar baru dipelajari. Klik 🔄 Sinkron Anki setelah belajar kata baru di Anki.');
+          return;
+        }
+        pool = sortNewestFirst(freshPool.slice()).slice(0, 20);
       } else if (mode === 'recent') {
         var rec = ALL.filter(isRecent);
         if (rec.length < 2) rec = ALL.filter(isLearned);
@@ -1692,11 +1798,14 @@
         toast('Kategori ini belum memiliki cukup kata (minimal 2 kata).');
         return;
       }
+      var isFreshKey = (key === 'fresh1' || key === 'fresh3' || key === 'fresh7' || key === 'learning');
       var picked = (key === 'youngHard' || key === 'lapsed')
         ? sortHardest(matches.slice()).slice(0, 20)
         : (key === 'hard')
           ? matches.slice().sort(function (a, b) { return hardScore(b) - hardScore(a); }).slice(0, 20)
-          : shuffle(matches).slice(0, 20);
+          : isFreshKey
+            ? sortNewestFirst(matches.slice()).slice(0, 20)
+            : shuffle(matches).slice(0, 20);
       selected.clear();
       picked.forEach(function (e) { selected.add(e.id); });
       updateSelectionUi();
@@ -1706,6 +1815,7 @@
 
   /* ---------------- init ---------------- */
   function initAnki() {
+    _hasFirstRevCache = null;
     var elAnki = document.getElementById('ankiBadge');
     var elHomeAnki = document.getElementById('homeAnkiBadge');
     var elInfo = document.getElementById('ankiInfo');
@@ -1729,6 +1839,10 @@
       return;
     }
     var learned = ALL.filter(isLearned).length;
+    var fresh1 = ALL.filter(isFresh1).length;
+    var fresh3 = ALL.filter(isFresh3).length;
+    var fresh7 = ALL.filter(isFresh7).length;
+    var learning = ALL.filter(isInitialLearning).length;
     var hard = ALL.filter(isHard).length;
     var youngHard = ALL.filter(isYoungHard).length;
     var mature = ALL.filter(function (e) { return ankiStatus(e) === 'matang'; }).length;
@@ -1748,7 +1862,7 @@
     }
     if ($('hsAnkiPct')) $('hsAnkiPct').textContent = pct + '%';
     if ($('hsAnkiLearned')) $('hsAnkiLearned').textContent = learned + ' / ' + ALL.length;
-    if ($('hsAnkiSub')) $('hsAnkiSub').textContent = mature + ' matang · ' + young + ' muda · ' + recent + ' baru';
+    if ($('hsAnkiSub')) $('hsAnkiSub').textContent = mature + ' matang · ' + young + ' muda · ' + fresh3 + ' baru';
     if ($('hsAnkiBar')) $('hsAnkiBar').style.width = pct + '%';
     if ($('homeAnkiTime')) {
       $('homeAnkiTime').textContent = 'Sinkron: ' + whenStr;
@@ -1756,9 +1870,14 @@
     }
 
     var counts = {
+      fresh1: fresh1, fresh3: fresh3, fresh7: fresh7, learning: learning,
       recent1: recent1, recent: recent, young: young,
       mature: mature, hard: hard, youngHard: youngHard, lapsed: lapsed, unlearned: unlearnedCount
     };
+    if ($('haFresh1')) $('haFresh1').textContent = fresh1;
+    if ($('haFresh3')) $('haFresh3').textContent = fresh3;
+    if ($('haFresh7')) $('haFresh7').textContent = fresh7;
+    if ($('haLearning')) $('haLearning').textContent = learning;
     if ($('haRecent1')) $('haRecent1').textContent = recent1;
     if ($('haRecent')) $('haRecent').textContent = recent;
     if ($('haYoung')) $('haYoung').textContent = young;
@@ -1773,10 +1892,13 @@
       btn.disabled = (counts[k] || 0) < 2;
     });
 
-    elInfo.innerHTML = 'Tersambung ke Anki · <b>' + learned + '</b> kata pernah diulang, ' +
-      '<b>' + recent + '</b> baru diulang (3 hari), <b>' + young + '</b> masih muda, ' +
+    var freshSyncNote = hasFirstReviewData()
+      ? ''
+      : ' · <b>Tip:</b> klik 🔄 Sinkron Anki agar tanggal pertama kali dipelajari terbaca akurat.';
+    elInfo.innerHTML = 'Tersambung ke Anki · <b>' + learned + '</b> dipelajari, ' +
+      '<b>' + fresh3 + '</b> benar-benar baru (≤ 3 hari), <b>' + learning + '</b> belajar awal, <b>' + young + '</b> masih muda, ' +
       '<b>' + mature + '</b> matang, <b>' + lapsed + '</b> pernah lupa · data ' +
-      whenStr + ' · klik <b>🔄 Sinkron Anki</b> setelah belajar di Anki.';
+      whenStr + freshSyncNote;
 
     document.getElementById('ankiGroup').classList.remove('hidden');
     // lengkapi label dropdown dengan jumlah kata per kategori
@@ -1914,33 +2036,48 @@
           });
           if (!cids.length) return null;
           return acPost('cardsInfo', { cards: cids }).then(function (cardsList) {
-            var outCards = {};
-            var outDecks = {};
-            (cardsList || []).forEach(function (c) {
-              var wIdx = cardToWordIdx[c.cardId];
-              if (wIdx === undefined) return;
-              var q = Number(c.queue || 0);
-              var ivl = Number(c.interval || 0);
-              var modMs = c.mod ? Number(c.mod) * 1000 : null;
-              var did = Number(decksMap[c.deckName] || 1);
-              outDecks[did] = c.deckName || 'Kaishi 1.5k';
-              outCards[String(wIdx)] = [
-                Number(c.type || 0), q, ivl, Number(c.reps || 0),
-                Number(c.lapses || 0), modMs, null, did
-              ];
+            return acPost('getReviewsOfCards', { cards: cids }).catch(function () { return null; }).then(function (revMap) {
+              var outCards = {};
+              var outDecks = {};
+              (cardsList || []).forEach(function (c) {
+                var wIdx = cardToWordIdx[c.cardId];
+                if (wIdx === undefined) return;
+                var q = Number(c.queue || 0);
+                var ivl = Number(c.interval || 0);
+                var modMs = c.mod ? Number(c.mod) * 1000 : null;
+                var did = Number(decksMap[c.deckName] || 1);
+                var revs = (revMap && revMap[String(c.cardId)]) || null;
+                var firstRevMs = null, lastRevMs = modMs, againCnt = 0;
+                if (revs && revs.length) {
+                  for (var ri = 0; ri < revs.length; ri++) {
+                    var rts = Number(revs[ri].id || 0);
+                    if (rts > 0) {
+                      if (firstRevMs === null || rts < firstRevMs) firstRevMs = rts;
+                      if (lastRevMs === null || rts > lastRevMs) lastRevMs = rts;
+                    }
+                    if (Number(revs[ri].ease) === 1) againCnt++;
+                  }
+                }
+                outDecks[did] = c.deckName || 'Kaishi 1.5k';
+                outCards[String(wIdx)] = [
+                  Number(c.type || 0), q, ivl, Number(c.reps || 0),
+                  Number(c.lapses || 0), lastRevMs, null, did,
+                  againCnt, null, firstRevMs
+                ];
+              });
+              var vals = Object.keys(outCards).map(function (k) { return outCards[k]; });
+              if (!vals.length) return null;
+              return {
+                generatedAt: Date.now(),
+                source: 'AnkiConnect (127.0.0.1:8765)',
+                decks: outDecks,
+                total: DECK.words.length,
+                matched: vals.length,
+                learned: vals.filter(function (v) { return v[3] > 0; }).length,
+                mature: vals.filter(function (v) { return v[1] === 2 && v[2] >= 21; }).length,
+                cards: outCards
+              };
             });
-            var vals = Object.keys(outCards).map(function (k) { return outCards[k]; });
-            if (!vals.length) return null;
-            return {
-              generatedAt: Date.now(),
-              source: 'AnkiConnect (127.0.0.1:8765)',
-              decks: outDecks,
-              total: DECK.words.length,
-              matched: vals.length,
-              learned: vals.filter(function (v) { return v[3] > 0; }).length,
-              mature: vals.filter(function (v) { return v[1] === 2 && v[2] >= 21; }).length,
-              cards: outCards
-            };
           });
         });
       });
@@ -2015,12 +2152,13 @@
               dres[0].values.forEach(function (r) { deckNames[r[0]] = r[1]; });
             }
           } catch (e) {}
+          var firstRev = {};
           var lastRev = {};
           var againMap = {};
           try {
-            var rres = db.exec('select cid, max(id) from revlog group by cid');
+            var rres = db.exec('select cid, min(id), max(id) from revlog group by cid');
             if (rres && rres[0]) {
-              rres[0].values.forEach(function (r) { lastRev[r[0]] = r[1]; });
+              rres[0].values.forEach(function (r) { firstRev[r[0]] = r[1]; lastRev[r[0]] = r[2]; });
             }
             var ares = db.exec('select cid, count(*) from revlog where ease = 1 group by cid');
             if (ares && ares[0]) {
@@ -2052,7 +2190,7 @@
               cards[String(guids[guid])] = [
                 Number(ctype), Number(queue), Number(ivl), Number(reps), Number(lapses),
                 lastRev[cid] || null, nextDue, Number(deckId),
-                againMap[cid] || 0, fsrsDiffVal
+                againMap[cid] || 0, fsrsDiffVal, firstRev[cid] || null
               ];
             });
           }
