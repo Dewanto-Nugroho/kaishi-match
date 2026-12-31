@@ -286,9 +286,19 @@ ATURAN FURIGANA (penting):
 Ketentuan lain:
 - Kalimat jelas, natural, cukup deskriptif, dan saling berhubungan.
 - Wajib buat tepat 3 pertanyaan pemahaman isi bacaan, masing-masing 4 pilihan, dalam bahasa Jepang.
+- Wajib sertakan daftar 5-8 pola tata bahasa (bunpo) penting yang BENAR-BENAR muncul di dalam paragraf teks ini, lengkap dengan penjelasan dalam bahasa Indonesia (seperti di aplikasi Todaii):
+  - "pola": nama pola tata bahasa (mis. "〜ながら", "〜前に", "〜てくれる", "〜ようになる", "〜について").
+  - "level": level JLPT ("N5", "N4", "N3", "N2", atau "N1").
+  - "match": potongan frasa/kata persis (tanpa kurung furigana) yang muncul di dalam paragraf untuk disorot di teks (mis. "手伝いながら", "寝る前に").
+  - "arti": arti singkat dalam bahasa Indonesia.
+  - "rumus": rumus pembentukan pola (mis. "KK bentuk ます (tanpa ます) + ながら").
+  - "penjelasan": penjelasan ringkas & jelas cara pemakaiannya dalam konteks kalimat di teks ini.
+  - "contoh": satu kalimat lengkap dari teks bacaan yang memakai pola tersebut.
+  - "contohArti": terjemahan bahasa Indonesia dari kalimat contoh tersebut.
 
 Balas HANYA JSON:
 {"judul":"...","paragraf":["{今朝|けさ}、..."],"arti":"terjemahan Indonesia seluruh teks",
+ "tataBahasa":[{"pola":"〜ながら","level":"N4","match":"手伝いながら","arti":"sambil ...","rumus":"KK bentuk ます (tanpa ます) + ながら","penjelasan":"Menyatakan dua aksi dilakukan bersamaan.","contoh":"...","contohArti":"..."}],
  "soal":[{"q":"...","o":["..","..","..",".."],"a":0,"n":"penjelasan singkat"}]}"""
 
 FURI_RE = re.compile(r"\{\s*([^{}|]{1,16}?)\s*\|\s*([^{}|]{1,24}?)\s*\}")
@@ -352,7 +362,7 @@ def call_anthropic(cfg, prompt, timeout):
         base = base[:-3]
     body = {
         "model": cfg["model"],
-        "max_tokens": 2500,
+        "max_tokens": 3500,
         "system": "Kamu penulis materi bacaan. Jawab hanya JSON.",
         "messages": [{"role": "user", "content": prompt}],
     }
@@ -390,7 +400,7 @@ def call_gemini(cfg, prompt, timeout):
             headers={"Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=min(timeout, 25)) as r:
+            with urllib.request.urlopen(req, timeout=min(timeout, 35)) as r:
                 data = json.loads(r.read().decode("utf-8"))
             parts = data["candidates"][0]["content"]["parts"]
             txt_parts = [p["text"] for p in parts if not p.get("thought") and isinstance(p.get("text"), str)]
@@ -485,6 +495,44 @@ def valid_teks(raw, words):
         by_form.setdefault(w["w"], w)
     vocab = build_vocab(words)
     text_all = "".join(par)
+
+    tata_bahasa = []
+    seen_pola = set()
+    raw_tb = raw.get("tataBahasa") or raw.get("tata_bahasa") or raw.get("grammar") or []
+    if isinstance(raw_tb, list):
+        for g in raw_tb[:12]:
+            if not isinstance(g, dict):
+                continue
+            pola, km_p = parse_furi(nk(g.get("pola") or g.get("pattern") or ""))
+            if not pola or pola in seen_pola:
+                continue
+            seen_pola.add(pola)
+            kamus.update(km_p)
+            lv_raw = str(g.get("level") or "").upper().strip()
+            m_lv = re.search(r"[1-5]", lv_raw)
+            lv_num = int(m_lv.group(0)) if m_lv else 4
+            match_str, km_m = parse_furi(nk(g.get("match") or ""))
+            kamus.update(km_m)
+            arti_g, km_ag = parse_furi(nk(g.get("arti") or g.get("meaning") or ""))
+            kamus.update(km_ag)
+            rumus_g, km_rg = parse_furi(nk(g.get("rumus") or g.get("formula") or ""))
+            kamus.update(km_rg)
+            penj_g, km_pg = parse_furi(nk(g.get("penjelasan") or g.get("explanation") or ""))
+            kamus.update(km_pg)
+            contoh_g, km_cg = parse_furi(nk(g.get("contoh") or g.get("example") or ""))
+            kamus.update(km_cg)
+            contoh_arti = nk(g.get("contohArti") or g.get("contoh_arti") or "")
+            tata_bahasa.append({
+                "pola": pola,
+                "level": lv_num,
+                "match": match_str,
+                "arti": arti_g,
+                "rumus": rumus_g,
+                "penjelasan": penj_g,
+                "contoh": contoh_g,
+                "contohArti": contoh_arti,
+            })
+
     return {
         "judul": judul,
         "level": 3,
@@ -492,6 +540,7 @@ def valid_teks(raw, words):
         "arti": arti,
         "kata": [],
         "kamus": kamus,
+        "tataBahasa": tata_bahasa,
         "sebaran": sebaran(text_all, by_form, {"vocab": vocab}),
         "soal": soal,
         "sumber": "ai",

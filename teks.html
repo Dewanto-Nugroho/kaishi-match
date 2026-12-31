@@ -66,6 +66,73 @@
   .text .w:hover { background:#f6f2ff; }
   .text.plain .w { border-bottom-color:transparent; }
 
+  /* sorotan tata bahasa ala Todaii di dalam teks */
+  .text .g-hit { cursor:pointer; border-radius:6px; padding:1px 3px 2px; border-bottom:2.5px solid var(--accent); background:rgba(111,77,245,.10); transition:background .15s, box-shadow .2s; }
+  .text .g-hit.gl5 { border-bottom-color:var(--n5); background:rgba(30,157,99,.11); }
+  .text .g-hit.gl4 { border-bottom-color:var(--n4); background:rgba(47,127,224,.11); }
+  .text .g-hit.gl3 { border-bottom-color:var(--n3); background:rgba(163,91,214,.12); }
+  .text .g-hit.gl2 { border-bottom-color:var(--n2); background:rgba(217,165,33,.14); }
+  .text .g-hit.gl1 { border-bottom-color:var(--n1); background:rgba(210,69,63,.12); }
+  .text .g-hit:hover { filter:brightness(.95); box-shadow:0 0 0 2px rgba(111,77,245,.18); }
+  .text .g-hit.g-pulse { animation:gPulse 1.1s ease-out; }
+  @keyframes gPulse {
+    0% { box-shadow:0 0 0 0 rgba(111,77,245,.55); }
+    60% { box-shadow:0 0 0 8px rgba(111,77,245,0); }
+    100% { box-shadow:0 0 0 0 rgba(111,77,245,0); }
+  }
+
+  /* panel penjelasan tata bahasa ala Todaii */
+  .bunpo-section { margin-top:18px; padding-top:16px; border-top:1px dashed var(--line); }
+  .bunpo-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .bunpo-head h3 { font-size:12.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin:0; }
+  .bunpo-rebtn { border:1px solid var(--line); background:#fff; color:var(--accent); border-radius:8px; padding:5px 10px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .bunpo-rebtn:hover { background:var(--accent-soft); border-color:transparent; }
+  .bunpo-rebtn:disabled { opacity:.55; cursor:wait; }
+  .g-filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .g-chip { border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:999px; padding:4px 11px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .g-chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .g-list { display:grid; gap:10px; }
+  .g-card { background:#fbfaff; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:14px; padding:13px 15px; }
+  .g-card.gl5 { border-left-color:var(--n5); }
+  .g-card.gl4 { border-left-color:var(--n4); }
+  .g-card.gl3 { border-left-color:var(--n3); }
+  .g-card.gl2 { border-left-color:var(--n2); }
+  .g-card.gl1 { border-left-color:var(--n1); }
+  .g-top { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:5px; }
+  .g-pola { font-size:17px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .g-match-btn { border:1px dashed rgba(111,77,245,.4); background:#f3eeff; color:var(--accent); border-radius:7px; padding:2px 8px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .g-match-btn:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .g-arti { font-size:14px; font-weight:600; color:#2f2b4a; margin-bottom:6px; }
+  .g-rumus { font-size:12.5px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:6px 10px; color:#4b4960; margin-bottom:7px; line-height:1.5; }
+  .g-rumus b { color:var(--accent); }
+  .g-desc { font-size:13.5px; color:#4b4960; line-height:1.6; margin-bottom:8px; }
+  .g-ex { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .g-ex-jp { font-size:14.5px; color:var(--ink); line-height:1.6; }
+  .g-ex-id { font-size:12.5px; color:var(--muted); margin-top:2px; line-height:1.45; }
+  .g-play { background:var(--accent-soft); border:0; color:var(--accent); border-radius:8px; width:28px; height:28px; cursor:pointer; font-size:12px; display:grid; place-items:center; flex-shrink:0; }
+  .g-play:hover { background:var(--accent); color:#fff; }
+  .g-empty { background:#fbfaff; border:1px dashed var(--line); border-radius:14px; padding:16px; text-align:center; color:var(--muted); font-size:13.5px; line-height:1.6; }
+  .g-empty .btn { margin-top:10px; height:38px; padding:0 16px; font-size:13px; }
+
+  /* floating pill ala Todaii di bagian bawah pembaca */
+  .float-bar { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.92); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:999px; padding:6px; box-shadow:0 10px 30px rgba(28,26,43,.16); z-index:70; }
+  .f-pill { border:0; border-radius:999px; padding:9px 15px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:7px; transition:all .15s; white-space:nowrap; }
+  .f-pill.f-furi { background:#f1f0f6; color:var(--ink); }
+  .f-pill.f-furi.on { background:#1c1a2b; color:#fff; }
+  .f-pill .f-chk { width:16px; height:16px; border-radius:4px; background:rgba(255,255,255,.18); display:grid; place-items:center; font-size:11px; line-height:1; }
+  .f-pill.f-furi:not(.on) .f-chk { background:#fff; border:1px solid #c9c6d8; color:transparent; }
+  .f-pill.f-furi.on .f-chk { background:#fff; color:#1c1a2b; }
+  .f-pill.f-bunpo { background:#efe9ff; color:var(--accent); }
+  .f-pill.f-bunpo.on { background:linear-gradient(180deg,var(--accent-2),var(--accent)); color:#fff; box-shadow:0 4px 14px rgba(111,77,245,.32); }
+  .f-pill .f-cnt { font-size:11px; padding:1px 6px; border-radius:999px; background:rgba(0,0,0,.12); }
+  .f-pill.f-bunpo:not(.on) .f-cnt { background:rgba(111,77,245,.15); }
+
+  .sheet.grammar-mode { width:520px; max-width:94vw; bottom:76px; }
+  .sheet .g-s-rumus { font-size:12.5px; background:rgba(255,255,255,.10); border-radius:8px; padding:6px 10px; margin:7px 0; color:#e9e4ff; line-height:1.45; }
+  .sheet .g-s-desc { font-size:13.5px; opacity:.92; line-height:1.55; margin-top:4px; }
+  .sheet .g-s-ex { font-size:13px; margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.14); color:#d8d3f2; line-height:1.5; }
+  .sheet .g-s-ex-id { font-size:12px; opacity:.75; margin-top:2px; }
+
   .terjemahan { margin-top:18px; padding-top:16px; border-top:1px dashed var(--line); color:#4b4960; font-size:15px; line-height:1.8; }
   .terjemahan h3 { font-size:12.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin:0 0 8px; }
 
@@ -210,6 +277,7 @@
 
       <div class="toolbar">
         <button type="button" class="tbtn on" id="btnFuri">ふ Furigana: ON</button>
+        <button type="button" class="tbtn" id="btnBunpo">📘 Tata Bahasa</button>
         <button type="button" class="tbtn" id="btnArti">Terjemahan</button>
         <button type="button" class="tbtn" id="btnKosakata">📖 Daftar kosakata</button>
       </div>
@@ -229,6 +297,7 @@
       <div class="text" id="rText"></div>
       <div class="terjemahan hidden" id="rArti"></div>
       <div class="kosakata-section hidden" id="rKosakata"></div>
+      <div class="bunpo-section hidden" id="rBunpo"></div>
 
       <div class="dist" id="rDist"></div>
 
@@ -241,6 +310,10 @@
         </div>
       </div>
     </div>
+  </div>
+  <div class="float-bar" id="floatBar">
+    <button type="button" class="f-pill f-furi on" id="fBtnFuri"><span class="f-chk">✓</span> Furigana</button>
+    <button type="button" class="f-pill f-bunpo" id="fBtnBunpo">📘 Tata Bahasa</button>
   </div>
 </section>
 
@@ -292,6 +365,11 @@
         <option value="sedang" selected>Standar (~320–450 karakter)</option>
         <option value="panjang">Panjang (~500–680 karakter)</option>
       </select>
+    </label>
+
+    <label class="mrow" id="mBunpoRow" style="cursor:pointer">
+      <span>📘 Sertakan Penjelasan Tata Bahasa (ala Todaii)</span>
+      <input type="checkbox" id="mGenBunpo" checked style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer">
     </label>
 
     <label class="mrow" id="mAudioRow" style="cursor:pointer">
@@ -527,8 +605,8 @@
     return { pre: w.slice(0, pi), core: core, rd: rd, suf: w.slice(w.length - si) };
   }
 
-  // render satu paragraf: kata dikenal -> <span data-w> (+ ruby kalau furigana ON)
-  function renderText(str, furi) {
+  // render satu fragmen teks: kata dikenal -> <span data-w> (+ ruby kalau furigana ON)
+  function renderVocabFragment(str, furi, insideGrammar) {
     var out = '', i = 0, n = str.length;
     while (i < n) {
       var hit = null;
@@ -548,8 +626,62 @@
       } else {
         inner = esc(hit);
       }
-      out += '<span class="w l' + rec.lv + '" data-k="' + esc(hit) + '">' + inner + '</span>';
+      if (insideGrammar) {
+        out += inner;
+      } else {
+        out += '<span class="w l' + rec.lv + '" data-k="' + esc(hit) + '">' + inner + '</span>';
+      }
       i += hit.length;
+    }
+    return out;
+  }
+
+  // render satu paragraf: bila mode Tata Bahasa ON, sorot frasa tata bahasa ala Todaii
+  function renderText(str, furi, grammarList) {
+    if (!grammarList || !grammarList.length) {
+      return renderVocabFragment(str, furi, false);
+    }
+    var spans = [];
+    var used = new Array(str.length);
+    // utamakan frasa match yang lebih panjang
+    var order = grammarList.map(function (g, idx) {
+      return { g: g, idx: idx, m: (g && g.match) ? String(g.match).trim() : '' };
+    }).filter(function (x) { return x.m.length >= 1; })
+      .sort(function (a, b) { return b.m.length - a.m.length; });
+
+    order.forEach(function (item) {
+      var pos = 0;
+      while (pos < str.length) {
+        var found = str.indexOf(item.m, pos);
+        if (found === -1) break;
+        var overlap = false;
+        for (var k = found; k < found + item.m.length; k++) {
+          if (used[k]) { overlap = true; break; }
+        }
+        if (!overlap) {
+          for (var k2 = found; k2 < found + item.m.length; k2++) used[k2] = true;
+          spans.push({ start: found, end: found + item.m.length, idx: item.idx, lv: item.g.level || 4 });
+        }
+        pos = found + item.m.length;
+      }
+    });
+
+    if (!spans.length) {
+      return renderVocabFragment(str, furi, false);
+    }
+    spans.sort(function (a, b) { return a.start - b.start; });
+    var out = '', cursor = 0;
+    spans.forEach(function (sp) {
+      if (sp.start > cursor) {
+        out += renderVocabFragment(str.slice(cursor, sp.start), furi, false);
+      }
+      var seg = str.slice(sp.start, sp.end);
+      out += '<span class="g-hit gl' + sp.lv + '" data-g="' + sp.idx + '" title="Klik untuk penjelasan tata bahasa">' +
+        renderVocabFragment(seg, furi, true) + '</span>';
+      cursor = sp.end;
+    });
+    if (cursor < str.length) {
+      out += renderVocabFragment(str.slice(cursor), furi, false);
     }
     return out;
   }
@@ -611,13 +743,96 @@
     open(parseInt(it.getAttribute('data-i'), 10));
   });
 
+  /* ---------- cache analisis tata bahasa per teks ---------- */
+  var BUNPO_CACHE_KEY = 'kaishi.teks.bunpo.v1';
+  var BUNPO_CACHE = {};
+  try {
+    BUNPO_CACHE = JSON.parse(localStorage.getItem(BUNPO_CACHE_KEY) || '{}') || {};
+  } catch (e) { BUNPO_CACHE = {}; }
+  function teksKey(t) {
+    if (!t) return '';
+    return (t.judul || '') + '|' + ((t.paragraf && t.paragraf[0]) ? t.paragraf[0].slice(0, 32) : '');
+  }
+  function saveBunpoCache(t, list) {
+    try {
+      BUNPO_CACHE[teksKey(t)] = list;
+      localStorage.setItem(BUNPO_CACHE_KEY, JSON.stringify(BUNPO_CACHE));
+    } catch (e) {}
+  }
+
+  function normalizeTataBahasa(rawList, kamus) {
+    if (!Array.isArray(rawList)) return [];
+    var out = [], seen = {};
+    rawList.slice(0, 14).forEach(function (g) {
+      if (!g || typeof g !== 'object') return;
+      var pola = parseFuri(g.pola || g.pattern || '', kamus);
+      if (!pola || seen[pola]) return;
+      seen[pola] = true;
+      var lvRaw = String(g.level != null ? g.level : '').toUpperCase().trim();
+      var mLv = lvRaw.match(/[1-5]/);
+      var lvNum = mLv ? parseInt(mLv[0], 10) : 4;
+      var matchStr = parseFuri(g.match || '', kamus);
+      var artiG = parseFuri(g.arti || g.meaning || '', kamus);
+      var rumusG = parseFuri(g.rumus || g.formula || '', kamus);
+      var penjG = parseFuri(g.penjelasan || g.explanation || '', kamus);
+      var contohG = parseFuri(g.contoh || g.example || '', kamus);
+      var contohArti = String(g.contohArti || g.contoh_arti || '').trim();
+      out.push({
+        pola: pola,
+        level: lvNum,
+        match: matchStr,
+        arti: artiG,
+        rumus: rumusG,
+        penjelasan: penjG,
+        contoh: contohG,
+        contohArti: contohArti
+      });
+    });
+    return out;
+  }
+
+  function getCurBunpo() {
+    if (!cur) return [];
+    if (Array.isArray(cur.tataBahasa) && cur.tataBahasa.length) return cur.tataBahasa;
+    var cached = BUNPO_CACHE[teksKey(cur)];
+    if (Array.isArray(cached) && cached.length) {
+      cur.tataBahasa = cached;
+      return cached;
+    }
+    return [];
+  }
+
   /* ---------- pembaca ---------- */
-  var cur = null, furi = true, answered = {};
+  var cur = null, furi = true, bunpoMode = false, bunpoFilter = 0, answered = {};
+
+  function syncFuriUI() {
+    if ($('btnFuri')) {
+      $('btnFuri').classList.toggle('on', furi);
+      $('btnFuri').textContent = 'ふ Furigana: ' + (furi ? 'ON' : 'OFF');
+    }
+    if ($('fBtnFuri')) {
+      $('fBtnFuri').classList.toggle('on', furi);
+    }
+  }
+
+  function syncBunpoUI() {
+    var list = getCurBunpo();
+    var cntHtml = list.length ? ' <span class="f-cnt">' + list.length + '</span>' : '';
+    if ($('btnBunpo')) {
+      $('btnBunpo').classList.toggle('on', bunpoMode);
+      $('btnBunpo').textContent = '📘 Tata Bahasa' + (list.length ? ' (' + list.length + ')' : '');
+    }
+    if ($('fBtnBunpo')) {
+      $('fBtnBunpo').classList.toggle('on', bunpoMode);
+      $('fBtnBunpo').innerHTML = '📘 Tata Bahasa' + cntHtml;
+    }
+  }
 
   function open(i) {
     stopAudio();
     cur = TEXTS[i];
     answered = {};
+    bunpoFilter = 0;
     // kamus per teks (furigana dari AI) menimpa kamus deck
     VOC = WORD;
     if (cur.kamus && Object.keys(cur.kamus).length) {
@@ -648,23 +863,28 @@
     $('btnArti').classList.remove('on');
     $('rKosakata').classList.add('hidden');
     $('btnKosakata').classList.remove('on');
+    $('rBunpo').classList.add('hidden');
     $('sheet').classList.remove('show');
-    $('btnFuri').classList.add('on');
-    $('btnFuri').textContent = 'ふ Furigana: ON';
+    $('sheet').classList.remove('grammar-mode');
     furi = true;
+    bunpoMode = false;
+    syncFuriUI();
+    syncBunpoUI();
     if (typeof updateAudioStatusHint === 'function') updateAudioStatusHint();
     else if ($('rAudioStatus')) $('rAudioStatus').textContent = '🎧 Siap mendengarkan bacaan';
     if ($('btnAudioPlay')) $('btnAudioPlay').textContent = '▶ Putar Suara';
     drawText();
     drawDist();
     drawKosakata();
+    drawBunpo();
     drawQuiz();
   }
 
   function drawText() {
+    var activeBunpo = bunpoMode ? getCurBunpo() : null;
     $('rText').innerHTML = cur.paragraf.map(function (p, pi) {
       return '<p class="jp" data-pi="' + pi + '">' +
-        renderText(p, furi) +
+        renderText(p, furi, activeBunpo) +
         ' <button class="p-play" data-p-play="' + pi + '" title="Dengarkan paragraf ini">🔊</button>' +
         '</p>';
     }).join('');
@@ -737,12 +957,187 @@
   }
 
   /* ---------- tombol ---------- */
-  $('btnFuri').addEventListener('click', function () {
+  function toggleFuri() {
     furi = !furi;
-    this.classList.toggle('on', furi);
-    this.textContent = 'ふ Furigana: ' + (furi ? 'ON' : 'OFF');
+    syncFuriUI();
     drawText();
+  }
+  $('btnFuri').addEventListener('click', toggleFuri);
+  if ($('fBtnFuri')) $('fBtnFuri').addEventListener('click', toggleFuri);
+
+  function drawBunpo() {
+    var el = $('rBunpo');
+    if (!el || !cur) return;
+    var list = getCurBunpo();
+    syncBunpoUI();
+    if (!list.length) {
+      el.innerHTML =
+        '<div class="bunpo-head"><h3>Penjelasan Tata Bahasa</h3></div>' +
+        '<div class="g-empty">' +
+          'Teks ini belum memiliki data penjelasan tata bahasa.<br>' +
+          'Klik tombol di bawah untuk menganalisis pola tata bahasa di dalam teks ini secara otomatis dengan AI (ala Todaii).' +
+          '<div><button type="button" class="btn primary" id="btnAnalyzeBunpo">✨ Analisis Tata Bahasa dengan AI</button></div>' +
+          '<div id="bunpoAnalyzeStatus" style="margin-top:8px;font-size:12.5px"></div>' +
+        '</div>';
+      return;
+    }
+
+    var counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    list.forEach(function (g) { counts[g.level || 4] = (counts[g.level || 4] || 0) + 1; });
+    var filtered = bunpoFilter ? list.filter(function (g) { return (g.level || 4) === bunpoFilter; }) : list;
+
+    var filtersHtml = '<button type="button" class="g-chip' + (bunpoFilter === 0 ? ' on' : '') + '" data-g-lv="0">Semua (' + list.length + ')</button>';
+    [5, 4, 3, 2, 1].forEach(function (lv) {
+      if (counts[lv]) {
+        filtersHtml += '<button type="button" class="g-chip' + (bunpoFilter === lv ? ' on' : '') + '" data-g-lv="' + lv + '">' + LV_NAME[lv] + ' (' + counts[lv] + ')</button>';
+      }
+    });
+
+    var cardsHtml = filtered.map(function (g) {
+      var origIdx = list.indexOf(g);
+      var lv = g.level || 4;
+      var hasInText = g.match && cur.paragraf.some(function (p) { return p.indexOf(g.match) !== -1; });
+      return '<div class="g-card gl' + lv + '" data-g-card="' + origIdx + '">' +
+        '<div class="g-top">' +
+          '<div class="g-pola jp">' + esc(g.pola) +
+            '<span class="lv lv' + lv + '">' + (LV_NAME[lv] || 'N4') + '</span>' +
+          '</div>' +
+          (hasInText ? '<button type="button" class="g-match-btn jp" data-g-jump="' + origIdx + '" title="Lihat posisi di teks">🔎 ' + esc(g.match) + '</button>' : '') +
+        '</div>' +
+        (g.arti ? '<div class="g-arti">' + esc(g.arti) + '</div>' : '') +
+        (g.rumus ? '<div class="g-rumus jp"><b>Rumus:</b> ' + esc(g.rumus) + '</div>' : '') +
+        (g.penjelasan ? '<div class="g-desc">' + esc(g.penjelasan) + '</div>' : '') +
+        (g.contoh ? '<div class="g-ex"><div><div class="g-ex-jp jp">' + esc(g.contoh) + '</div>' +
+          (g.contohArti ? '<div class="g-ex-id">' + esc(g.contohArti) + '</div>' : '') +
+          '</div><button type="button" class="g-play" data-g-say="' + esc(g.contoh) + '" title="Dengarkan kalimat contoh">🔊</button></div>' : '') +
+      '</div>';
+    }).join('');
+
+    el.innerHTML =
+      '<div class="bunpo-head">' +
+        '<h3>📘 Penjelasan Tata Bahasa (' + list.length + ' pola)</h3>' +
+        '<button type="button" class="bunpo-rebtn" id="btnAnalyzeBunpo">✨ Analisis Ulang AI</button>' +
+      '</div>' +
+      '<div id="bunpoAnalyzeStatus" style="margin-bottom:8px;font-size:12.5px;color:var(--muted)"></div>' +
+      '<div class="g-filters">' + filtersHtml + '</div>' +
+      '<div class="g-list">' + cardsHtml + '</div>';
+  }
+
+  function analyzeBunpoWithAI() {
+    if (!cur || !cur.paragraf || !cur.paragraf.length) return;
+    var btn = $('btnAnalyzeBunpo');
+    var st = $('bunpoAnalyzeStatus');
+    if (btn) btn.disabled = true;
+    if (st) { st.style.color = 'var(--muted)'; st.textContent = '✨ AI sedang menganalisis tata bahasa di teks ini…'; }
+
+    var cfg = loadAiCfg();
+    var apiKey = cfg.key || getDefaultKey();
+    var model = cfg.model || DEFAULT_AI_MODEL;
+    var lvName = LV_NAME[cur.level] || 'N4';
+    var fullText = cur.paragraf.join('\n');
+
+    var prompt = 'Kamu guru bahasa Jepang untuk pembelajar Indonesia.\n' +
+      'Analisis teks bacaan bahasa Jepang (level sekitar ' + lvName + ') berikut ini dan ekstrak 5 sampai 9 pola tata bahasa (bunpo) penting yang BENAR-BENAR muncul di dalam teks (seperti fitur Tata Bahasa di aplikasi Todaii).\n\n' +
+      'Teks bacaan:\n' + fullText + '\n\n' +
+      'Aturan setiap item tata bahasa:\n' +
+      '- "pola": nama pola tata bahasa (mis. "〜ながら", "〜前に", "〜てくれる", "〜ようになる", "〜について").\n' +
+      '- "level": level JLPT ("N5", "N4", "N3", "N2", atau "N1").\n' +
+      '- "match": potongan frasa/kata PERSIS seperti tertulis di teks di atas (tanpa furigana) agar bisa disorot di teks.\n' +
+      '- "arti": arti singkat dalam bahasa Indonesia.\n' +
+      '- "rumus": rumus pembentukan pola.\n' +
+      '- "penjelasan": penjelasan singkat, jelas, dan kontekstual dalam bahasa Indonesia.\n' +
+      '- "contoh": satu kalimat lengkap dari teks di atas yang memakai pola tersebut.\n' +
+      '- "contohArti": terjemahan bahasa Indonesia dari kalimat contoh.\n\n' +
+      'Balas HANYA JSON:\n' +
+      '{"tataBahasa":[{"pola":"...","level":"N4","match":"...","arti":"...","rumus":"...","penjelasan":"...","contoh":"...","contohArti":"..."}]}';
+
+    var fallbacks = [model, 'gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+    var seq = [];
+    fallbacks.forEach(function (m) { if (m && seq.indexOf(m) === -1) seq.push(m); });
+    var attempt = 0;
+
+    function runStep() {
+      var m = seq[Math.min(attempt, seq.length - 1)];
+      return callGeminiOnce(apiKey, m, prompt, 26000).then(function (raw) {
+        var kamusTmp = cur.kamus || {};
+        var list = normalizeTataBahasa(raw && (raw.tataBahasa || raw.tata_bahasa || raw.grammar), kamusTmp);
+        if (!list.length) throw new Error('AI tidak mengembalikan daftar tata bahasa');
+        cur.tataBahasa = list;
+        saveBunpoCache(cur, list);
+        if (cur.mine) saveMine();
+        bunpoMode = true;
+        bunpoFilter = 0;
+        drawText();
+        drawBunpo();
+      }).catch(function (err) {
+        attempt++;
+        if (attempt < seq.length) {
+          if (st) st.textContent = '✨ Mencoba model cadangan (' + seq[attempt] + ')…';
+          return new Promise(function (res) { setTimeout(res, 350); }).then(runStep);
+        }
+        if (btn) btn.disabled = false;
+        if (st) { st.style.color = 'var(--bad)'; st.textContent = 'Gagal menganalisis: ' + (err && err.message ? err.message : 'Periksa koneksi internet.'); }
+      });
+    }
+    runStep();
+  }
+
+  function toggleBunpo(scrollToPanel) {
+    bunpoMode = !bunpoMode;
+    var el = $('rBunpo');
+    if (el) el.classList.toggle('hidden', !bunpoMode);
+    syncBunpoUI();
+    drawText();
+    if (bunpoMode) {
+      drawBunpo();
+      if (scrollToPanel && el) {
+        setTimeout(function () {
+          var rect = el.getBoundingClientRect();
+          if (rect.top > window.innerHeight - 80 || rect.top < 0) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 60);
+      }
+    } else {
+      $('sheet').classList.remove('show');
+      $('sheet').classList.remove('grammar-mode');
+    }
+  }
+
+  if ($('btnBunpo')) $('btnBunpo').addEventListener('click', function () { toggleBunpo(true); });
+  if ($('fBtnBunpo')) $('fBtnBunpo').addEventListener('click', function () { toggleBunpo(true); });
+
+  $('rBunpo').addEventListener('click', function (e) {
+    var anBtn = e.target.closest('#btnAnalyzeBunpo');
+    if (anBtn) {
+      analyzeBunpoWithAI();
+      return;
+    }
+    var chip = e.target.closest('[data-g-lv]');
+    if (chip) {
+      bunpoFilter = parseInt(chip.getAttribute('data-g-lv'), 10) || 0;
+      drawBunpo();
+      return;
+    }
+    var jump = e.target.closest('[data-g-jump]');
+    if (jump) {
+      var gIdx = jump.getAttribute('data-g-jump');
+      var targetSpan = $('rText').querySelector('.g-hit[data-g="' + gIdx + '"]');
+      if (targetSpan) {
+        targetSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetSpan.classList.remove('g-pulse');
+        void targetSpan.offsetWidth;
+        targetSpan.classList.add('g-pulse');
+      }
+      return;
+    }
+    var say = e.target.closest('[data-g-say]');
+    if (say) {
+      var txt = say.getAttribute('data-g-say');
+      if (txt) playOneGoogleChunk(txt, audioState.speed || 1.0);
+    }
   });
+
   $('btnArti').addEventListener('click', function () {
     var el = $('rArti');
     el.classList.toggle('hidden');
@@ -855,8 +1250,11 @@
     e.preventDefault();
     stopAudio();
     $('sheet').classList.remove('show');
+    $('sheet').classList.remove('grammar-mode');
     $('rKosakata').classList.add('hidden');
     $('btnKosakata').classList.remove('on');
+    $('rBunpo').classList.add('hidden');
+    bunpoMode = false;
     $('screenRead').classList.add('hidden');
     $('screenList').classList.remove('hidden');
     window.scrollTo(0, 0);
@@ -1336,10 +1734,11 @@
     });
   }
 
-  /* ---------- popup kata ---------- */
+  /* ---------- popup kata & tata bahasa ---------- */
   var sheetTimer = null;
   function showSheet(word) {
     var el = $('sheet');
+    el.classList.remove('grammar-mode');
     el.innerHTML = '<div class="hw jp">' + esc(word.w) + '<span class="lv lv' + word.lv + ' lvtag">' + (LV_NAME[word.lv] || '') + '</span></div>' +
       '<div class="rd jp">' + esc(word.r) + '</div><div class="mn">' + esc(word.m) + '</div>' +
       '<div class="btns">' +
@@ -1359,12 +1758,62 @@
     });
   }
 
+  function showGrammarSheet(g, gIdx) {
+    var el = $('sheet');
+    var lv = g.level || 4;
+    el.classList.add('grammar-mode');
+    el.innerHTML =
+      '<div class="hw jp">' + esc(g.pola) +
+        '<span class="lv lv' + lv + ' lvtag">' + (LV_NAME[lv] || 'N4') + '</span>' +
+      '</div>' +
+      (g.arti ? '<div class="mn" style="margin-top:3px;font-weight:600">' + esc(g.arti) + '</div>' : '') +
+      (g.rumus ? '<div class="g-s-rumus jp"><b>Rumus:</b> ' + esc(g.rumus) + '</div>' : '') +
+      (g.penjelasan ? '<div class="g-s-desc">' + esc(g.penjelasan) + '</div>' : '') +
+      (g.contoh ? '<div class="g-s-ex jp">' + esc(g.contoh) +
+        (g.contohArti ? '<div class="g-s-ex-id">' + esc(g.contohArti) + '</div>' : '') +
+      '</div>' : '') +
+      '<div class="btns">' +
+        (g.contoh ? '<button data-act="say">🔊 Dengarkan</button>' : '') +
+        '<button data-act="list">📘 Lihat di daftar</button>' +
+        '<button data-act="close">Tutup</button>' +
+      '</div>';
+    el.classList.add('show');
+    clearTimeout(sheetTimer);
+    el.querySelectorAll('button[data-act]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var act = b.getAttribute('data-act');
+        if (act === 'say' && g.contoh) {
+          playOneGoogleChunk(g.contoh, audioState.speed || 1.0);
+        } else if (act === 'list') {
+          el.classList.remove('show');
+          el.classList.remove('grammar-mode');
+          if ($('rBunpo')) $('rBunpo').classList.remove('hidden');
+          var card = $('rBunpo') && $('rBunpo').querySelector('[data-g-card="' + gIdx + '"]');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          else if ($('rBunpo')) $('rBunpo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          el.classList.remove('show');
+          el.classList.remove('grammar-mode');
+        }
+      });
+    });
+  }
+
   $('rText').addEventListener('click', function (e) {
     var pPlay = e.target.closest('[data-p-play]');
     if (pPlay) {
       e.stopPropagation();
       var pi = parseInt(pPlay.getAttribute('data-p-play'), 10);
       playSingleParagraph(pi);
+      return;
+    }
+    var gHit = e.target.closest('[data-g]');
+    if (gHit) {
+      e.stopPropagation();
+      var gIdx = parseInt(gHit.getAttribute('data-g'), 10);
+      var list = getCurBunpo();
+      if (list[gIdx]) showGrammarSheet(list[gIdx], gIdx);
       return;
     }
     var w = e.target.closest('[data-k]');
@@ -1377,8 +1826,9 @@
   document.addEventListener('click', function (e) {
     var el = $('sheet');
     if (!el.classList.contains('show')) return;
-    if (!e.target.closest('#sheet') && !e.target.closest('[data-k]')) {
+    if (!e.target.closest('#sheet') && !e.target.closest('[data-k]') && !e.target.closest('[data-g]')) {
       el.classList.remove('show');
+      el.classList.remove('grammar-mode');
     }
   });
 
@@ -1568,6 +2018,7 @@
       if (qp) soal.push({ q: qp, o: opts, a: a, n: np });
     });
     if (!soal.length) return null;
+    var tataBahasa = normalizeTataBahasa(raw.tataBahasa || raw.tata_bahasa || raw.grammar, kamus);
     return {
       judul: judul,
       level: targetLevel || 4,
@@ -1575,6 +2026,7 @@
       arti: arti,
       kata: [],
       kamus: kamus,
+      tataBahasa: tataBahasa,
       sebaran: levelDist(par),
       soal: soal,
       sumber: 'ai',
@@ -1590,7 +2042,7 @@
       generationConfig: { temperature: 0.8, responseMimeType: 'application/json' }
     };
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    var limit = timeoutMs || (model === 'gemini-4-hydrogen' ? 24000 : 18000);
+    var limit = timeoutMs || (model === 'gemini-4-hydrogen' ? 32000 : 26000);
     var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, limit) : null;
     var fetchOpts = {
       method: 'POST',
@@ -1687,6 +2139,7 @@
     $('mLevelRow').style.display = ai ? 'flex' : 'none';
     $('mParRow').style.display = ai ? 'flex' : 'none';
     if ($('mLenRow')) $('mLenRow').style.display = ai ? 'flex' : 'none';
+    if ($('mBunpoRow')) $('mBunpoRow').style.display = ai ? 'flex' : 'none';
     if ($('mAiAdv')) $('mAiAdv').style.display = ai ? 'block' : 'none';
     $('mStatus').textContent = '';
     $('mStatus').className = 'mstatus';
@@ -1766,6 +2219,22 @@
 
       var sample = shuffle(basePool).slice(0, 100);
       var vocabBlock = sample.map(function (w) { return '- ' + w.w + '（' + w.r + '）= ' + w.m; }).join('\n');
+      var wantBunpo = !$('mGenBunpo') || $('mGenBunpo').checked;
+      var bunpoRule = wantBunpo
+        ? '- Wajib sertakan daftar 5-8 pola tata bahasa (bunpo) penting yang BENAR-BENAR muncul di dalam paragraf teks ini, lengkap dengan penjelasan dalam bahasa Indonesia (seperti di aplikasi Todaii):\n' +
+          '  * "pola": nama pola tata bahasa (mis. "〜ながら", "〜前に", "〜てくれる", "〜ようになる", "〜について").\n' +
+          '  * "level": level JLPT ("N5", "N4", "N3", "N2", atau "N1").\n' +
+          '  * "match": potongan frasa/kata PERSIS (tanpa kurung furigana) yang muncul di dalam paragraf agar bisa disorot langsung di teks (mis. "手伝いながら", "寝る前に").\n' +
+          '  * "arti": arti singkat dalam bahasa Indonesia.\n' +
+          '  * "rumus": rumus pembentukan pola.\n' +
+          '  * "penjelasan": penjelasan ringkas dan jelas dalam bahasa Indonesia sesuai konteks kalimat.\n' +
+          '  * "contoh": satu kalimat lengkap dari teks bacaan yang memakai pola tersebut.\n' +
+          '  * "contohArti": terjemahan bahasa Indonesia dari kalimat contoh.\n\n'
+        : '\n';
+      var bunpoJson = wantBunpo
+        ? '"tataBahasa":[{"pola":"〜ながら","level":"N4","match":"手伝いながら","arti":"sambil ...","rumus":"KK bentuk ます (tanpa ます) + ながら","penjelasan":"Menyatakan dua aksi dilakukan bersamaan.","contoh":"...","contohArti":"..."}],'
+        : '';
+
       var prompt = 'Kamu penulis materi bacaan bahasa Jepang untuk pembelajar Indonesia.\n\n' +
         'Tulis SATU teks bacaan yang RUNTUT dan CUKUP PANJANG: tepat ' + nPar + ' paragraf.\n' +
         '- Setiap paragraf WAJIB berisi ' + lenCfg.sentPerPar + ' kalimat penuh (sekitar ' + lenCfg.perParChars + ' karakter Jepang bersih per paragraf, tanpa menghitung furigana).\n' +
@@ -1781,9 +2250,11 @@
         '- Kata di luar daftar boleh dipakai bila perlu, tetap dengan furigana yang benar.\n\n' +
         'Ketentuan lain:\n' +
         '- Kalimat jelas, natural, informatif, dan saling berhubungan.\n' +
-        '- Wajib buat TEPAT 3 pertanyaan pemahaman isi bacaan, masing-masing 4 pilihan, dalam bahasa Jepang.\n\n' +
+        '- Wajib buat TEPAT 3 pertanyaan pemahaman isi bacaan, masing-masing 4 pilihan, dalam bahasa Jepang.\n' +
+        bunpoRule +
         'Balas HANYA JSON:\n' +
         '{"judul":"...","paragraf":["{今朝|けさ}、..."],"arti":"terjemahan Indonesia seluruh teks",' +
+        bunpoJson +
         '"soal":[{"q":"...","o":["..","..","..",".."],"a":0,"n":"penjelasan singkat"}]}';
 
       generateOneAiText(apiKey, model, prompt, targetLevel, function (retryMsg) {
