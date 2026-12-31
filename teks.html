@@ -108,6 +108,18 @@
   .g-desc { font-size:13.5px; color:#4b4960; line-height:1.6; margin-bottom:8px; }
   .g-ex { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
   .g-ex-jp { font-size:14.5px; color:var(--ink); line-height:1.6; }
+  .g-ex-hl { font-weight:700; border-radius:5px; padding:1px 4px; background:rgba(111,77,245,.14); color:var(--accent); border-bottom:2px solid var(--accent); }
+  .g-ex-hl.gl5 { background:rgba(30,157,99,.14); color:#157a4c; border-bottom-color:var(--n5); }
+  .g-ex-hl.gl4 { background:rgba(47,127,224,.14); color:#1d62b8; border-bottom-color:var(--n4); }
+  .g-ex-hl.gl3 { background:rgba(163,91,214,.15); color:#7c38b0; border-bottom-color:var(--n3); }
+  .g-ex-hl.gl2 { background:rgba(217,165,33,.18); color:#996f0a; border-bottom-color:var(--n2); }
+  .g-ex-hl.gl1 { background:rgba(210,69,63,.15); color:#b02c27; border-bottom-color:var(--n1); }
+  .sheet .g-ex-hl { background:rgba(167,139,250,.28); color:#fff; border-bottom-color:#c4b5fd; }
+  .sheet .g-ex-hl.gl5 { background:rgba(30,157,99,.34); color:#d1fae5; border-bottom-color:#34d399; }
+  .sheet .g-ex-hl.gl4 { background:rgba(47,127,224,.36); color:#dbeafe; border-bottom-color:#60a5fa; }
+  .sheet .g-ex-hl.gl3 { background:rgba(163,91,214,.36); color:#f3e8ff; border-bottom-color:#c084fc; }
+  .sheet .g-ex-hl.gl2 { background:rgba(217,165,33,.36); color:#fef3c7; border-bottom-color:#fbbf24; }
+  .sheet .g-ex-hl.gl1 { background:rgba(210,69,63,.36); color:#fee2e2; border-bottom-color:#f87171; }
   .g-ex-id { font-size:12.5px; color:var(--muted); margin-top:2px; line-height:1.45; }
   .g-play { background:var(--accent-soft); border:0; color:var(--accent); border-radius:8px; width:28px; height:28px; cursor:pointer; font-size:12px; display:grid; place-items:center; flex-shrink:0; }
   .g-play:hover { background:var(--accent); color:#fff; }
@@ -965,6 +977,25 @@
   $('btnFuri').addEventListener('click', toggleFuri);
   if ($('fBtnFuri')) $('fBtnFuri').addEventListener('click', toggleFuri);
 
+  function highlightBunpoExample(sentence, matchStr, pola, lv) {
+    var text = String(sentence || '');
+    if (!text) return '';
+    var target = String(matchStr || '').trim();
+    if (!target || text.indexOf(target) === -1) {
+      var core = String(pola || '').replace(/[（(][^）)]*[）)]/g, '').replace(/[〜~・\s]/g, '').trim();
+      if (core && text.indexOf(core) !== -1) target = core;
+      else return esc(text);
+    }
+    var out = '', pos = 0, idx;
+    while ((idx = text.indexOf(target, pos)) !== -1) {
+      if (idx > pos) out += esc(text.slice(pos, idx));
+      out += '<mark class="g-ex-hl gl' + (lv || 4) + '">' + esc(target) + '</mark>';
+      pos = idx + target.length;
+    }
+    if (pos < text.length) out += esc(text.slice(pos));
+    return out;
+  }
+
   function drawBunpo() {
     var el = $('rBunpo');
     if (!el || !cur) return;
@@ -1007,7 +1038,7 @@
         (g.arti ? '<div class="g-arti">' + esc(g.arti) + '</div>' : '') +
         (g.rumus ? '<div class="g-rumus jp"><b>Rumus:</b> ' + esc(g.rumus) + '</div>' : '') +
         (g.penjelasan ? '<div class="g-desc">' + esc(g.penjelasan) + '</div>' : '') +
-        (g.contoh ? '<div class="g-ex"><div><div class="g-ex-jp jp">' + esc(g.contoh) + '</div>' +
+        (g.contoh ? '<div class="g-ex"><div><div class="g-ex-jp jp">' + highlightBunpoExample(g.contoh, g.match, g.pola, lv) + '</div>' +
           (g.contohArti ? '<div class="g-ex-id">' + esc(g.contohArti) + '</div>' : '') +
           '</div><button type="button" class="g-play" data-g-say="' + esc(g.contoh) + '" title="Dengarkan kalimat contoh">🔊</button></div>' : '') +
       '</div>';
@@ -1769,7 +1800,7 @@
       (g.arti ? '<div class="mn" style="margin-top:3px;font-weight:600">' + esc(g.arti) + '</div>' : '') +
       (g.rumus ? '<div class="g-s-rumus jp"><b>Rumus:</b> ' + esc(g.rumus) + '</div>' : '') +
       (g.penjelasan ? '<div class="g-s-desc">' + esc(g.penjelasan) + '</div>' : '') +
-      (g.contoh ? '<div class="g-s-ex jp">' + esc(g.contoh) +
+      (g.contoh ? '<div class="g-s-ex jp">' + highlightBunpoExample(g.contoh, g.match, g.pola, lv) +
         (g.contohArti ? '<div class="g-s-ex-id">' + esc(g.contohArti) + '</div>' : '') +
       '</div>' : '') +
       '<div class="btns">' +
