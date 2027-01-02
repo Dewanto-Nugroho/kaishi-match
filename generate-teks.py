@@ -301,6 +301,44 @@ Balas HANYA JSON:
  "tataBahasa":[{"pola":"〜ながら","level":"N4","match":"手伝いながら","arti":"sambil ...","rumus":"KK bentuk ます (tanpa ます) + ながら","penjelasan":"Menyatakan dua aksi dilakukan bersamaan.","contoh":"...","contohArti":"..."}],
  "soal":[{"q":"...","o":["..","..","..",".."],"a":0,"n":"penjelasan singkat"}]}"""
 
+PROMPT_DIALOG = """Kamu penulis materi percakapan bahasa Jepang untuk pembelajar Indonesia.
+
+Tulis SATU teks PERCAKAPAN (dialog) yang alami, hidup, dan runtut antara dua orang: A dan B.
+- Jumlah giliran bicara wajib %d baris di dalam array "paragraf", bergantian antara A dan B.
+- Setiap elemen array "paragraf" WAJIB diawali persis dengan "A：" atau "B：" (contoh: "A：{今日|きょう}は{暑|あつ}いですね。").
+- Setiap giliran berisi 1-2 kalimat alami (ada sapaan, tanya-jawab, reaksi, dan penutup yang utuh).
+Tema ringan sehari-hari (di kafe, sekolah, kantor, rencana akhir pekan, belanja, perjalanan, hobi).
+Level bahasa kira-kira %s.
+
+Kosakata yang sebaiknya dipakai (boleh bentuk infleksi/okurigana, tidak harus semuanya):
+
+%s
+
+ATURAN FURIGANA (penting):
+- Setiap kata berkanji ditulis dengan format {kanji|furigana}.
+  Contoh: A：{今朝|けさ}、{早|はや}く{起|お}きましたか。
+- Kana, partikel, dan okurigana ditulis biasa di luar kurung.
+- Kata di luar daftar boleh dipakai bila perlu, tetap dengan furigana yang benar.
+
+Ketentuan lain:
+- Sertakan "situasi" (deskripsi singkat 1 kalimat bahasa Indonesia tentang latar percakapan) dan "pemeran" ({"A":"...","B":"..."}).
+- Di field "arti", tulis terjemahan Indonesia per baris diawali "A: ..." dan "B: ..." dipisahkan dengan \\n.
+- Wajib buat tepat 3 pertanyaan pemahaman isi percakapan, masing-masing 4 pilihan, dalam bahasa Jepang.
+- Wajib sertakan daftar 5-8 pola tata bahasa (bunpo) penting yang BENAR-BENAR muncul di dalam percakapan ini, lengkap dengan penjelasan dalam bahasa Indonesia (seperti di aplikasi Todaii):
+  - "pola": nama pola tata bahasa.
+  - "level": level JLPT ("N5", "N4", "N3", "N2", atau "N1").
+  - "match": potongan frasa/kata persis (tanpa kurung furigana dan tanpa label A：/B：) yang muncul di dialog.
+  - "arti": arti singkat dalam bahasa Indonesia.
+  - "rumus": rumus pembentukan pola.
+  - "penjelasan": penjelasan ringkas & jelas cara pemakaiannya.
+  - "contoh": satu kalimat lengkap dari percakapan yang memakai pola tersebut.
+  - "contohArti": terjemahan bahasa Indonesia dari kalimat contoh.
+
+Balas HANYA JSON:
+{"judul":"...","tipe":"percakapan","situasi":"...","pemeran":{"A":"...","B":"..."},"paragraf":["A：{今日|きょう}は...","B：そうですね、..."],"arti":"A: ...\\nB: ...",
+ "tataBahasa":[{"pola":"〜ながら","level":"N4","match":"手伝いながら","arti":"sambil ...","rumus":"KK bentuk ます (tanpa ます) + ながら","penjelasan":"Menyatakan dua aksi dilakukan bersamaan.","contoh":"...","contohArti":"..."}],
+ "soal":[{"q":"...","o":["..","..","..",".."],"a":0,"n":"penjelasan singkat"}]}"""
+
 FURI_RE = re.compile(r"\{\s*([^{}|]{1,16}?)\s*\|\s*([^{}|]{1,24}?)\s*\}")
 
 
@@ -439,8 +477,12 @@ def load_ai_config(args):
     return cfg
 
 
-def call_ai(cfg, vocab_block, level_name, paragraf=3, timeout=180):
-    prompt = PROMPT % (paragraf, max(320, paragraf * 105), level_name, vocab_block)
+def call_ai(cfg, vocab_block, level_name, paragraf=3, timeout=180, fmt="artikel"):
+    if fmt == "percakapan":
+        turns = max(6, min(16, paragraf * 3 if paragraf <= 5 else paragraf))
+        prompt = PROMPT_DIALOG % (turns, level_name, vocab_block)
+    else:
+        prompt = PROMPT % (paragraf, max(320, paragraf * 105), level_name, vocab_block)
     provider = detect_provider(cfg)
     if provider == "anthropic":
         return call_anthropic(cfg, prompt, timeout)
@@ -533,8 +575,21 @@ def valid_teks(raw, words):
                 "contohArti": contoh_arti,
             })
 
-    return {
+    tipe = "percakapan" if raw.get("tipe") == "percakapan" else "artikel"
+    situasi, km_s = parse_furi(nk(raw.get("situasi", ""))[:140])
+    kamus.update(km_s)
+    pemeran = None
+    if isinstance(raw.get("pemeran"), dict):
+        p_a, km_a = parse_furi(nk(raw["pemeran"].get("A", ""))[:30])
+        p_b, km_b = parse_furi(nk(raw["pemeran"].get("B", ""))[:30])
+        kamus.update(km_a)
+        kamus.update(km_b)
+        if p_a or p_b:
+            pemeran = {"A": p_a or "A", "B": p_b or "B"}
+
+    res = {
         "judul": judul,
+        "tipe": tipe,
         "level": 3,
         "paragraf": par,
         "arti": arti,
@@ -545,6 +600,11 @@ def valid_teks(raw, words):
         "soal": soal,
         "sumber": "ai",
     }
+    if situasi:
+        res["situasi"] = situasi
+    if pemeran:
+        res["pemeran"] = pemeran
+    return res
 
 
 def generate_ai(words, args):
@@ -589,7 +649,7 @@ def generate_ai(words, args):
         raw = None
         for attempt in range(3):
             try:
-                raw = call_ai(cfg, blok, LEVEL_NAMES[args.level], args.paragraf)
+                raw = call_ai(cfg, blok, LEVEL_NAMES[args.level], args.paragraf, fmt=getattr(args, "format", "artikel"))
                 break
             except urllib.error.HTTPError as exc:
                 if exc.code in (429, 500, 502, 503) and attempt < 2:
@@ -669,6 +729,8 @@ def main():
                     help="penyedia AI (default: terdeteksi dari base_url)")
     ap.add_argument("--paragraf", type=int, default=3,
                     help="jumlah paragraf teks yang diminta dari AI (default 3)")
+    ap.add_argument("--format", choices=["artikel", "percakapan"], default="artikel",
+                    help="format teks AI: artikel atau percakapan A & B (default artikel)")
     ap.add_argument("--model")
     ap.add_argument("--base-url")
     ap.add_argument("--dry-run", action="store_true")
